@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Content Detection — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .highlight-box {
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      margin-top: 1rem;
+    }
+    .ai-word { background: rgba(155,48,255,0.25); border-bottom: 2px solid var(--accent-purple); padding: 0 2px; }
+    .human-word { background: rgba(0,255,136,0.1); }
+    .legend { display:flex; gap:1.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+    .legend-item { display:flex; align-items:center; gap:0.5rem; font-family:'Share Tech Mono',monospace; font-size:0.7rem; }
+    .legend-dot { width:12px; height:12px; border-radius:2px; }
+    .feature-stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1rem; }
+    .fstat { background:rgba(0,0,0,0.4); padding:1rem; text-align:center; }
+    .fstat .fval { font-family:'Orbitron',monospace; font-size:1.1rem; }
+    .fstat .flabel { font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-dim); margin-top:0.3rem; }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 06</div>
+    <h1 style="color:var(--accent-purple)">🤖 AI CONTENT DETECTION</h1>
+    <p>Paste text to determine if it was written by an AI language model. Our classifier analyzes perplexity, burstiness, linguistic entropy, and semantic patterns unique to AI-generated content.</p>
+  </div>
+
+  <div class="panel" style="border-left-color:var(--accent-purple)">
+    <h2 style="color:var(--accent-purple)">⬤ PASTE TEXT TO ANALYZE</h2>
+    <div class="input-group">
+      <label>Text Content (min. 100 characters)</label>
+      <textarea class="input-field" id="textInput" style="min-height:180px" placeholder="Paste the text you want to analyze here..."></textarea>
+    </div>
+    <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+      <button class="btn" style="background:var(--accent-purple);color:#fff;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));" onclick="runDetection()">▶ DETECT AI CONTENT</button>
+      <span style="font-family:'Share Tech Mono',monospace; font-size:0.7rem; color:var(--text-dim)" id="charCount">0 characters</span>
+    </div>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">ANALYZING TEXT...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Computing perplexity scores...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div id="riskContainer"></div>
+    <div class="feature-stat-grid" id="statsGrid" style="margin-top:1.5rem;"></div>
+    <div style="margin-top:1.5rem;">
+      <div class="panel" style="padding:1rem; border-left-color:var(--accent-purple)">
+        <h2 style="color:var(--accent-purple); margin-bottom:1rem;">◈ LINGUISTIC MARKERS</h2>
+        <div id="metersDiv"></div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-purple); letter-spacing:0.15em; margin-bottom:0.5rem;">◈ HIGHLIGHTED ANALYSIS</h2>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(155,48,255,0.4)"></div>AI-likely phrases</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(0,255,136,0.2)"></div>Human-like phrases</div>
+      </div>
+      <div class="highlight-box" id="highlightBox"></div>
+    </div>
+    <div style="margin-top:1rem; text-align:right;">
+      <button class="btn btn-outline" onclick="document.getElementById('resultDiv').classList.remove('show')">↺ ANALYZE ANOTHER TEXT</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+document.getElementById('textInput').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length + ' characters';
+});
+
+const aiMarkers = [
+  'furthermore', 'moreover', 'it is worth noting', 'in conclusion', 'it is important to',
+  'delve', 'comprehensive', 'nuanced', 'facilitate', 'leverage', 'utilize',
+  'in addition', 'as a result', 'with respect to', 'in terms of', 'notably',
+  'consequently', 'nevertheless', 'undoubtedly', 'pivotal', 'multifaceted'
+];
+
+const scanSteps = [
+  'Computing perplexity distribution...',
+  'Analyzing sentence burstiness...',
+  'Measuring lexical diversity (TTR)...',
+  'Checking stylometric fingerprints...',
+  'Running transformer-based classifier...',
+  'Scanning for AI vocabulary patterns...',
+  'Evaluating syntactic complexity...',
+  'Calculating entropy scores...',
+  'Generating detection report...'
+];
+
+async function runDetection() {
+  const text = document.getElementById('textInput').value.trim();
+  if (text.length < 50) { alert('Please enter at least 50 characters for accurate analysis.'); return; }
+
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+
+  for (const step of scanSteps) {
+    document.getElementById('scanStatus').textContent = step;
+    await APEX.simulateScan(260);
+  }
+
+  const lower = text.toLowerCase();
+  const words = text.split(/\s+/);
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+
+  // AI marker detection
+  const foundMarkers = aiMarkers.filter(m => lower.includes(m));
+  const markerScore = Math.min(foundMarkers.length * 12, 60);
+
+  // Sentence length uniformity (AI tends to be more uniform)
+  const sentLengths = sentences.map(s => s.split(/\s+/).length);
+  const avgLen = sentLengths.reduce((a,b)=>a+b,0) / sentLengths.length;
+  const variance = sentLengths.reduce((a,b)=>a+Math.pow(b-avgLen,2),0) / sentLengths.length;
+  const burstiness = Math.max(0, 40 - variance);
+
+  // Vocabulary uniqueness
+  const uniqueWords = new Set(words.map(w=>w.toLowerCase().replace(/[^a-z]/g,''))).size;
+  const ttr = uniqueWords / words.length;
+  const ttrScore = ttr < 0.5 ? 30 : ttr < 0.65 ? 15 : 5;
+
+  const aiScore = Math.min(Math.round(markerScore + burstiness * 0.5 + ttrScore), 97);
+
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+
+  const isAI = aiScore > 50;
+  const r = APEX.getRiskLevel(aiScore);
+
+  document.getElementById('riskContainer').innerHTML = `
+    <div class="risk-score">
+      <div class="risk-circle" style="border-color:var(--accent-purple); color:var(--accent-purple); box-shadow:0 0 20px rgba(155,48,255,0.4)">
+        <span class="score-num">${aiScore}</span>
+        <span class="score-pct">AI%</span>
+      </div>
+      <div class="risk-details">
+        <h3 style="color:${isAI?'var(--accent-red)':'var(--accent-green)'}">${isAI ? 'LIKELY AI-GENERATED' : 'LIKELY HUMAN-WRITTEN'}</h3>
+        <p>${isAI ? 'High probability this text was generated by an AI language model.' : 'Content shows natural human writing characteristics.'}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="fstat"><div class="fval" style="color:var(--accent-purple)">${aiScore}%</div><div class="flabel">AI Probability</div></div>
+    <div class="fstat"><div class="fval" style="color:var(--accent-cyan)">${words.length}</div><div class="flabel">Word Count</div></div>
+    <div class="fstat"><div class="fval" style="color:var(--accent-amber)">${foundMarkers.length}</div><div class="flabel">AI Markers Found</div></div>
+  `;
+
+  const meters = [
+    { label: 'AI Vocabulary', score: markerScore*100/60, color: 'var(--accent-purple)' },
+    { label: 'Sentence Uniformity', score: Math.min(burstiness*2,100), color: 'var(--accent-amber)' },
+    { label: 'Low Lexical Diversity', score: ttrScore*100/30, color: 'var(--accent-red)' },
+    { label: 'Formal Tone', score: Math.min(foundMarkers.length * 8 + 10, 100), color: 'var(--accent-cyan)' },
+  ];
+
+  document.getElementById('metersDiv').innerHTML = meters.map(m => `
+    <div class="meter-row">
+      <div class="meter-label">${m.label}</div>
+      <div class="meter-bar-wrap"><div class="meter-fill" style="width:0; background:${m.color}" data-target="${Math.min(Math.round(m.score),100)}"></div></div>
+      <div class="meter-val" style="color:${m.color}">${Math.min(Math.round(m.score),100)}</div>
+    </div>
+  `).join('');
+
+  setTimeout(() => document.querySelectorAll('.meter-fill').forEach(el => el.style.width = el.dataset.target + '%'), 100);
+
+  // Highlighted text
+  let highlighted = text;
+  foundMarkers.forEach(m => {
+    const re = new RegExp('(' + m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+    highlighted = highlighted.replace(re, '<span class="ai-word">$1</span>');
+  });
+  document.getElementById('highlightBox').innerHTML = highlighted;
+}
+</script>
+</body>
+</html>

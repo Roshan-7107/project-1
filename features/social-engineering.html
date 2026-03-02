@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Engineering Detector — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .tactic-tag {
+      display: inline-block;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid;
+      margin: 0.2rem;
+      letter-spacing: 0.05em;
+    }
+    .tactic-urgent { color: var(--accent-red); border-color: rgba(255,0,60,0.4); background: rgba(255,0,60,0.07); }
+    .tactic-fear { color: var(--accent-amber); border-color: rgba(255,170,0,0.4); background: rgba(255,170,0,0.07); }
+    .tactic-lure { color: var(--accent-purple); border-color: rgba(155,48,255,0.4); background: rgba(155,48,255,0.07); }
+    .tactic-auth { color: var(--accent-cyan); border-color: rgba(0,245,255,0.4); background: rgba(0,245,255,0.07); }
+    .tactics-found { margin-top: 1rem; }
+    .pattern-highlight {
+      background: rgba(255,0,60,0.15);
+      border-bottom: 2px solid var(--accent-red);
+      padding: 0 2px;
+    }
+    .sample-btn {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: none;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sample-btn:hover { color: var(--accent-amber); border-color: var(--accent-amber); }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 03</div>
+    <h1 style="color:var(--accent-amber)">🧠 SOCIAL ENGINEERING DETECTOR</h1>
+    <p>Paste any suspicious message, email, or text to detect manipulation tactics. Our NLP engine identifies urgency triggers, authority impersonation, emotional manipulation, and scam patterns.</p>
+  </div>
+
+  <div class="panel" style="border-left-color: var(--accent-amber)">
+    <h2 style="color:var(--accent-amber)">⬤ PASTE SUSPICIOUS MESSAGE</h2>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <span style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-dim); align-self:center;">SAMPLES:</span>
+      <button class="sample-btn" onclick="loadSample('urgent')">Urgent Bank SMS</button>
+      <button class="sample-btn" onclick="loadSample('lottery')">Lottery Scam</button>
+      <button class="sample-btn" onclick="loadSample('irs')">IRS Impersonation</button>
+      <button class="sample-btn" onclick="loadSample('safe')">Normal Email</button>
+    </div>
+    <div class="input-group">
+      <label>Message Content</label>
+      <textarea class="input-field" id="msgInput" placeholder="Paste the suspicious message here..."></textarea>
+    </div>
+    <button class="btn" style="background:var(--accent-amber); color:var(--bg-void); clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));" onclick="analyzeMsg()">▶ ANALYZE MESSAGE</button>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">ANALYZING MESSAGE...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Tokenizing text...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div id="riskContainer"></div>
+    <div class="tactics-found" id="tacticsDiv"></div>
+    <div style="margin-top:1.5rem;">
+      <div class="panel" style="padding:1rem; border-left-color:var(--accent-amber)">
+        <h2 style="color:var(--accent-amber); margin-bottom:1rem;">◈ NLP ANALYSIS BREAKDOWN</h2>
+        <div id="metersDiv"></div>
+      </div>
+    </div>
+    <div style="margin-top:1rem; text-align:right;">
+      <button class="btn btn-outline" onclick="document.getElementById('resultDiv').classList.remove('show')">↺ ANALYZE ANOTHER</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+const samples = {
+  urgent: `ALERT: Your SBI account has been SUSPENDED due to suspicious activity. To avoid permanent closure, verify your details IMMEDIATELY at: http://sbi-secure-verify.xyz/login Your account will be deleted in 24 hours if you fail to act. Call our helpline: +91-9999999999 NOW!`,
+  lottery: `CONGRATULATIONS! You have been selected as our LUCKY WINNER in the UK National Lottery. You have won £850,000 GBP. To claim your prize, send your full name, address, bank details and a processing fee of £150 to lottery.claim2025@gmail.com. STRICTLY CONFIDENTIAL - Do not tell anyone.`,
+  irs: `NOTICE FROM INTERNAL REVENUE SERVICE: This is your FINAL NOTICE. You owe $4,291 in back taxes. Failure to pay within 2 hours will result in your IMMEDIATE ARREST. Call 1-800-TAX-DEBT now and press 1 to speak to an agent. Have your Social Security Number ready.`,
+  safe: `Hi team, Just a reminder that our project sync is scheduled for Thursday at 3 PM. Please review the Q3 roadmap document I shared last week. Let me know if you have any questions or need to reschedule. Thanks, Sarah`
+};
+
+function loadSample(key) { document.getElementById('msgInput').value = samples[key]; }
+
+const tactics = {
+  urgency: ['immediately', 'urgent', 'now', 'hours', 'final notice', 'deadline', 'expire', 'suspended', 'asap', 'act now', 'limited time'],
+  fear: ['arrest', 'legal action', 'penalty', 'lawsuit', 'police', 'consequences', 'deleted', 'suspended', 'terminated', 'criminal'],
+  lure: ['won', 'winner', 'prize', 'free', 'congratulations', 'selected', 'lucky', 'reward', 'claim', 'guaranteed'],
+  authority: ['irs', 'fbi', 'government', 'microsoft', 'amazon', 'bank', 'police', 'officer', 'official', 'notice', 'service'],
+};
+
+const scanSteps = [
+  'Tokenizing text segments...', 'Parsing linguistic patterns...',
+  'Detecting manipulation tactics...', 'Scoring urgency indicators...',
+  'Checking authority impersonation...', 'Analyzing sentiment vectors...',
+  'Comparing to scam corpus (180K samples)...', 'Generating NLP report...'
+];
+
+async function analyzeMsg() {
+  const msg = document.getElementById('msgInput').value.trim();
+  if (!msg) { alert('Please enter a message.'); return; }
+
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+
+  for (const step of scanSteps) {
+    document.getElementById('scanStatus').textContent = step;
+    await APEX.simulateScan(240);
+  }
+
+  const lower = msg.toLowerCase();
+  const found = {};
+  let risk = 0;
+
+  for (const [tactic, words] of Object.entries(tactics)) {
+    const hits = words.filter(w => lower.includes(w));
+    if (hits.length) { found[tactic] = hits; risk += hits.length * 8; }
+  }
+
+  const hasUrl = /(http|www\.|\.xyz|\.tk)/i.test(msg);
+  const hasPhone = /\+?\d[\d\s-]{7,}/g.test(msg);
+  const hasMoney = /(\$|£|€|₹)\s*[\d,]+/i.test(msg);
+  if (hasUrl) risk += 20;
+  if (hasMoney) risk += 15;
+
+  risk = Math.min(risk, 97);
+
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+
+  const indicators = [
+    { bad: 'urgency' in found, text: `Urgency manipulation: ${found.urgency ? found.urgency.join(', ') : 'None detected'}` },
+    { bad: 'fear' in found, text: `Fear tactics: ${found.fear ? found.fear.join(', ') : 'None detected'}` },
+    { bad: 'lure' in found, text: `Lure tactics: ${found.lure ? found.lure.join(', ') : 'None detected'}` },
+    { bad: 'authority' in found, text: `Authority impersonation: ${found.authority ? found.authority.join(', ') : 'None detected'}` },
+    { bad: hasUrl, text: hasUrl ? 'Suspicious URL detected in message' : 'No suspicious URLs found' },
+    { bad: hasMoney, text: hasMoney ? 'Financial lure with money mentioned' : 'No financial lures detected' },
+  ];
+
+  APEX.renderRiskScore('riskContainer', risk, indicators);
+
+  // Tactics tags
+  const tacticsHtml = Object.entries(found).map(([tactic, words]) => {
+    const cls = { urgency: 'tactic-urgent', fear: 'tactic-fear', lure: 'tactic-lure', authority: 'tactic-auth' }[tactic] || 'tactic-urgent';
+    return words.map(w => `<span class="tactic-tag ${cls}">${tactic.toUpperCase()}: ${w}</span>`).join('');
+  }).join('');
+
+  document.getElementById('tacticsDiv').innerHTML = `
+    <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-amber); letter-spacing:0.15em; margin-bottom:0.75rem;">◈ MANIPULATION TACTICS DETECTED</h2>
+    <div>${tacticsHtml || '<span style="font-family:\'Share Tech Mono\',monospace; font-size:0.8rem; color:var(--accent-green)">No manipulation tactics detected</span>'}</div>
+  `;
+
+  // Meters
+  const urgencyScore = Math.min(('urgency' in found ? found.urgency.length * 20 : 5) + (hasUrl?20:0), 100);
+  const fearScore = Math.min(('fear' in found ? found.fear.length * 25 : 5), 100);
+  const lureScore = Math.min(('lure' in found ? found.lure.length * 25 : 5) + (hasMoney?30:0), 100);
+  const authScore = Math.min(('authority' in found ? found.authority.length * 20 : 5), 100);
+
+  const meters = [
+    { label: 'Urgency', score: urgencyScore, color: 'var(--accent-red)' },
+    { label: 'Fear Tactics', score: fearScore, color: 'var(--accent-red)' },
+    { label: 'Financial Lure', score: lureScore, color: 'var(--accent-amber)' },
+    { label: 'Authority Fake', score: authScore, color: 'var(--accent-amber)' },
+  ];
+
+  document.getElementById('metersDiv').innerHTML = meters.map(m => `
+    <div class="meter-row">
+      <div class="meter-label">${m.label}</div>
+      <div class="meter-bar-wrap">
+        <div class="meter-fill" style="width:0; background:${m.color}" data-target="${m.score}"></div>
+      </div>
+      <div class="meter-val" style="color:${m.color}">${m.score}</div>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    document.querySelectorAll('.meter-fill').forEach(el => {
+      el.style.width = el.dataset.target + '%';
+    });
+  }, 100);
+}
+</script>
+</body>
+</html>

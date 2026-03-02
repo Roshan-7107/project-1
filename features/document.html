@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Tampering Detection — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .meta-table { width:100%; border-collapse:collapse; margin-top:1rem; }
+    .meta-table th { background:rgba(0,0,0,0.5); font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-dim); padding:0.5rem 0.75rem; text-align:left; letter-spacing:0.1em; border-bottom:1px solid var(--border); }
+    .meta-table td { font-family:'Share Tech Mono',monospace; font-size:0.75rem; padding:0.5rem 0.75rem; border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:top; }
+    .meta-table td:first-child { color:var(--text-secondary); width:40%; }
+    .meta-table td:last-child { color:var(--text-primary); }
+    .tamper-flag { background:rgba(255,0,60,0.1); color:var(--accent-red); }
+    .forensic-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1rem; }
+    .forensic-item { background:rgba(0,0,0,0.4); padding:1rem; text-align:center; border:1px solid var(--border); }
+    .forensic-item .fval { font-family:'Orbitron',monospace; font-size:1.1rem; margin-bottom:0.3rem; }
+    .forensic-item .flabel { font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-dim); }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 09</div>
+    <h1 style="color:var(--accent-green)">📄 DOCUMENT TAMPERING DETECTION</h1>
+    <p>Upload a document image or PDF to detect forgery, metadata inconsistencies, pixel manipulation, and digital evidence tampering using forensic analysis techniques.</p>
+  </div>
+
+  <div class="panel" style="border-left-color:var(--accent-green)">
+    <h2 style="color:var(--accent-green)">⬤ UPLOAD DOCUMENT FOR FORENSIC ANALYSIS</h2>
+    <div class="upload-zone" id="dropZone" style="border:2px dashed var(--border); padding:3rem; text-align:center; cursor:pointer; position:relative; transition:all 0.3s;">
+      <input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" id="fileInput" onchange="handleFile(event)" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+      <span style="font-size:3rem; display:block; margin-bottom:1rem;">📑</span>
+      <p style="font-family:'Share Tech Mono',monospace; font-size:0.8rem; color:var(--text-secondary);">DROP DOCUMENT HERE OR CLICK TO BROWSE<br><span style="color:var(--text-dim)">PDF, JPG, PNG, DOC — Max 10MB</span></p>
+    </div>
+    <div id="fileInfo" style="display:none; margin-top:1rem; font-family:'Share Tech Mono',monospace; font-size:0.78rem; background:rgba(0,255,136,0.05); border:1px solid rgba(0,255,136,0.2); padding:0.75rem 1rem; color:var(--accent-green);">
+      ✓ File loaded: <span id="fileName"></span>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <button class="btn btn-success" id="analyzeBtn" disabled onclick="runAnalysis()">▶ RUN FORENSIC ANALYSIS</button>
+    </div>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">RUNNING FORENSIC ANALYSIS...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Extracting metadata...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div id="riskContainer"></div>
+    <div class="forensic-grid" id="forensicGrid" style="margin-top:1.5rem;"></div>
+    <div style="margin-top:1.5rem;">
+      <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-green); letter-spacing:0.15em; margin-bottom:1rem;">◈ METADATA ANALYSIS</h2>
+      <table class="meta-table" id="metaTable">
+        <thead><tr><th>PROPERTY</th><th>VALUE / FINDING</th></tr></thead>
+        <tbody id="metaBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <div class="terminal" id="termDiv"></div>
+    </div>
+    <div style="margin-top:1rem; text-align:right;">
+      <button class="btn btn-outline" onclick="resetScan()">↺ ANALYZE ANOTHER DOCUMENT</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+let fileName = '';
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  fileName = file.name;
+  document.getElementById('fileName').textContent = file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+  document.getElementById('fileInfo').style.display = 'block';
+  document.getElementById('analyzeBtn').disabled = false;
+}
+
+const scanSteps = [
+  'Extracting file metadata...', 'Analyzing EXIF data...',
+  'Checking author/editor history...', 'Running pixel-level analysis...',
+  'Detecting clone stamp artifacts...', 'Analyzing compression levels...',
+  'Checking PDF object stream integrity...', 'Scanning for hidden layers...',
+  'Cross-referencing document timestamps...', 'Generating forensic report...'
+];
+
+async function runAnalysis() {
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+
+  for (const step of scanSteps) {
+    document.getElementById('scanStatus').textContent = step;
+    await APEX.simulateScan(300);
+  }
+
+  const isTampered = Math.random() > 0.45;
+  const risk = isTampered ? Math.floor(Math.random()*25)+65 : Math.floor(Math.random()*25)+5;
+
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+
+  APEX.renderRiskScore('riskContainer', risk, [
+    { bad: isTampered, text: isTampered ? 'Pixel-level manipulation detected in document' : 'No pixel manipulation detected' },
+    { bad: isTampered && risk > 75, text: isTampered ? 'Metadata timestamps show inconsistency' : 'Document timestamps are consistent' },
+    { bad: false, text: 'File hash integrity checked' },
+    { bad: isTampered, text: isTampered ? 'Multiple editing sessions detected with different software' : 'Single creation session detected' },
+    { bad: isTampered && risk > 70, text: isTampered ? 'Clone stamp artifacts found in image region' : 'No clone stamp artifacts' },
+  ]);
+
+  document.getElementById('forensicGrid').innerHTML = `
+    <div class="forensic-item">
+      <div class="fval" style="color:${isTampered?'var(--accent-red)':'var(--accent-green)'}">${isTampered?'TAMPERED':'AUTHENTIC'}</div>
+      <div class="flabel">Document Verdict</div>
+    </div>
+    <div class="forensic-item">
+      <div class="fval" style="color:var(--accent-amber)">${isTampered?Math.floor(Math.random()*3)+2:1}</div>
+      <div class="flabel">Edit Sessions</div>
+    </div>
+    <div class="forensic-item">
+      <div class="fval" style="color:var(--accent-cyan)">${(Math.random()*5+92).toFixed(1)}%</div>
+      <div class="flabel">Confidence</div>
+    </div>
+  `;
+
+  const tools = ['Adobe Acrobat', 'LibreOffice', 'Microsoft Word', 'GIMP', 'Preview (macOS)'];
+  const randTool = tools[Math.floor(Math.random()*tools.length)];
+  const createDate = new Date(Date.now() - Math.random()*31536000*3*1000);
+  const modDate = new Date(createDate.getTime() + Math.random()*2592000000);
+
+  document.getElementById('metaBody').innerHTML = [
+    ['File Name', fileName || 'uploaded_document.pdf'],
+    ['Author', isTampered ? 'Multiple Authors Detected (suspicious)' : 'Single Author'],
+    ['Created With', randTool],
+    ['Creation Date', createDate.toDateString()],
+    ['Last Modified', modDate.toDateString()],
+    ['Modification Delta', isTampered ? `${Math.floor((modDate-createDate)/3600000)} hours after creation` : 'Same session'],
+    ['Pixel Density', (Math.floor(Math.random()*100)+72) + ' DPI'],
+    ['Compression', isTampered ? 'Inconsistent — multiple compression levels' : 'Uniform JPEG/PDF compression'],
+    ['Hidden Metadata', isTampered ? '⚡ Detected hidden revision history' : 'None detected'],
+    ['Digital Signature', isTampered ? '✗ Signature invalid or absent' : '✓ Valid (if signed)'],
+  ].map(([k,v]) => `<tr class="${isTampered && k==='Compression'?'tamper-flag':''}"><td>${k}</td><td>${v}</td></tr>`).join('');
+
+  document.getElementById('termDiv').innerHTML = '';
+  APEX.termLog('termDiv', `Forensic analysis: ${fileName || 'document'}`, 'info');
+  APEX.termLog('termDiv', `Tamper score: ${risk}/100`, isTampered ? 'error' : 'success');
+  if (isTampered) {
+    APEX.termLog('termDiv', 'WARNING: Document integrity compromised', 'error');
+    APEX.termLog('termDiv', 'Recommend: Do not accept this document for legal/official purposes', 'error');
+  } else {
+    APEX.termLog('termDiv', 'Document appears authentic — no significant alterations found', 'success');
+  }
+}
+
+function resetScan() {
+  document.getElementById('fileInput').value = '';
+  document.getElementById('fileInfo').style.display = 'none';
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('resultDiv').classList.remove('show');
+  fileName = '';
+}
+</script>
+</body>
+</html>

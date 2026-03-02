@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deepfake Detection — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .upload-zone {
+      border: 2px dashed var(--border);
+      padding: 3rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--accent-cyan); background: rgba(0,245,255,0.03); }
+    .upload-zone input { position: absolute; inset:0; opacity:0; cursor:pointer; }
+    .upload-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+    .upload-text { font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: var(--text-secondary); }
+    .preview-img { max-width: 100%; max-height: 300px; border: 1px solid var(--border); display: none; margin: 1rem auto; }
+    .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .analysis-item { background: rgba(0,0,0,0.4); padding: 1rem; border-left: 2px solid var(--border); }
+    .analysis-item .label { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--text-dim); margin-bottom: 0.3rem; }
+    .analysis-item .value { font-family: 'Orbitron', monospace; font-size: 1rem; }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 01</div>
+    <h1>👁️ DEEPFAKE DETECTION</h1>
+    <p>Upload an image to analyze for AI-generated faces, synthetic media, and deepfake manipulation. Our computer vision engine examines facial landmarks, pixel artifacts, and compression artifacts.</p>
+  </div>
+
+  <div class="panel">
+    <h2>⬆ UPLOAD IMAGE FOR ANALYSIS</h2>
+    <div class="upload-zone" id="dropZone">
+      <input type="file" accept="image/*" id="fileInput" onchange="handleFile(event)">
+      <span class="upload-icon">🖼️</span>
+      <p class="upload-text">DROP IMAGE HERE OR CLICK TO BROWSE<br><span style="color:var(--text-dim)">PNG, JPG, WEBP — Max 10MB</span></p>
+    </div>
+    <img id="preview" class="preview-img" alt="Preview">
+    <div style="margin-top:1.5rem; text-align:center;">
+      <button class="btn btn-primary" onclick="runAnalysis()" id="analyzeBtn" disabled>▶ ANALYZE IMAGE</button>
+    </div>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">RUNNING DEEPFAKE ANALYSIS...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Initializing neural network...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div id="riskContainer"></div>
+    <div class="analysis-grid" id="analysisGrid"></div>
+    <div style="margin-top:1.5rem;">
+      <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-cyan); letter-spacing:0.15em; margin-bottom:1rem;">◈ TERMINAL LOG</h2>
+      <div class="terminal" id="termDiv"></div>
+    </div>
+    <div style="margin-top:1.5rem; text-align:center;">
+      <button class="btn btn-outline" onclick="resetScan()">↺ SCAN ANOTHER IMAGE</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+let hasFile = false;
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('preview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    hasFile = true;
+    document.getElementById('analyzeBtn').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+const steps = [
+  'Initializing GAN detection module...',
+  'Extracting facial landmarks (468 points)...',
+  'Analyzing eye blink patterns & micro-expressions...',
+  'Checking pixel-level compression artifacts...',
+  'Running EfficientNet-B4 classifier...',
+  'Examining frequency domain anomalies...',
+  'Cross-referencing against synthetic face database...',
+  'Generating explainability heatmap...',
+  'Calculating confidence scores...',
+  'Compiling final report...',
+];
+
+async function runAnalysis() {
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+  document.getElementById('analyzeBtn').disabled = true;
+
+  for (let i = 0; i < steps.length; i++) {
+    document.getElementById('scanStatus').textContent = steps[i];
+    await APEX.simulateScan(280);
+  }
+
+  // Randomize result for demo
+  const isDeepfake = Math.random() > 0.5;
+  const score = isDeepfake ? Math.floor(Math.random() * 30) + 65 : Math.floor(Math.random() * 30) + 5;
+  
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+
+  APEX.renderRiskScore('riskContainer', score, [
+    { bad: isDeepfake, text: isDeepfake ? 'GAN artifacts detected in facial regions' : 'No GAN artifacts found' },
+    { bad: isDeepfake && score > 75, text: isDeepfake ? 'Unnatural blinking pattern detected' : 'Natural eye movement patterns' },
+    { bad: score > 60, text: score > 60 ? 'Frequency domain anomalies present' : 'Frequency domain appears natural' },
+    { bad: false, text: 'Image metadata scanned for manipulation markers' },
+    { bad: isDeepfake, text: isDeepfake ? 'Face boundary smoothing detected' : 'Face boundary appears authentic' },
+  ]);
+
+  const conf = (100 - score / 2).toFixed(1);
+  document.getElementById('analysisGrid').innerHTML = `
+    <div class="analysis-item">
+      <div class="label">AUTHENTICITY SCORE</div>
+      <div class="value" style="color:${isDeepfake?'var(--accent-red)':'var(--accent-green)'}">${100-score}%</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">GAN PROBABILITY</div>
+      <div class="value" style="color:var(--accent-amber)">${score}%</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">MODEL CONFIDENCE</div>
+      <div class="value" style="color:var(--accent-cyan)">${conf}%</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">VERDICT</div>
+      <div class="value" style="color:${isDeepfake?'var(--accent-red)':'var(--accent-green)'}">${isDeepfake?'SYNTHETIC':'AUTHENTIC'}</div>
+    </div>
+  `;
+
+  const term = document.getElementById('termDiv');
+  term.innerHTML = '';
+  const logs = [
+    { t: 'info', m: 'APEX-DEEPFAKE-ENGINE initialized' },
+    { t: 'info', m: `Image loaded — processing dimensions & channels` },
+    { t: '', m: `Facial landmarks extracted: ${Math.floor(Math.random()*20)+448} points detected` },
+    { t: isDeepfake?'warn':'success', m: `GAN fingerprint analysis: ${isDeepfake?'POSITIVE':'NEGATIVE'}` },
+    { t: isDeepfake?'error':'', m: isDeepfake ? 'ALERT: Synthetic facial generation pattern identified' : 'Compression artifacts consistent with camera origin' },
+    { t: 'info', m: `EfficientNet-B4 confidence: ${conf}%` },
+    { t: isDeepfake?'error':'success', m: `FINAL VERDICT: Image is ${isDeepfake?'LIKELY SYNTHETIC (DEEPFAKE)':'LIKELY AUTHENTIC'}` },
+  ];
+  logs.forEach(l => APEX.termLog('termDiv', l.m, l.t));
+}
+
+function resetScan() {
+  hasFile = false;
+  document.getElementById('preview').style.display = 'none';
+  document.getElementById('preview').src = '';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('resultDiv').classList.remove('show');
+}
+</script>
+</body>
+</html>

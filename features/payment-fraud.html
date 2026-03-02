@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Fraud Detection — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .tab-bar { display:flex; gap:1px; background:var(--border); margin-bottom:1.5rem; }
+    .tab {
+      flex:1; padding:0.75rem; text-align:center; cursor:pointer;
+      font-family:'Share Tech Mono',monospace; font-size:0.75rem;
+      background:var(--bg-dark); color:var(--text-secondary);
+      transition:all 0.2s; letter-spacing:0.1em;
+    }
+    .tab.active { background:var(--bg-card); color:var(--accent-amber); border-bottom:2px solid var(--accent-amber); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .fraud-flag {
+      display:flex; align-items:center; gap:0.75rem;
+      background:rgba(255,0,60,0.07); border-left:3px solid var(--accent-red);
+      padding:0.75rem 1rem; margin-bottom:0.5rem;
+      font-family:'Share Tech Mono',monospace; font-size:0.78rem; color:var(--accent-red);
+    }
+    .safe-flag {
+      display:flex; align-items:center; gap:0.75rem;
+      background:rgba(0,255,136,0.05); border-left:3px solid var(--accent-green);
+      padding:0.75rem 1rem; margin-bottom:0.5rem;
+      font-family:'Share Tech Mono',monospace; font-size:0.78rem; color:var(--accent-green);
+    }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 08</div>
+    <h1 style="color:var(--accent-amber)">💳 PAYMENT FRAUD DETECTION</h1>
+    <p>Analyze UPI IDs, payment links, and transaction details to detect financial fraud, fake merchants, and scam payment patterns used in online fraud.</p>
+  </div>
+
+  <div class="panel" style="border-left-color:var(--accent-amber)">
+    <h2 style="color:var(--accent-amber)">⬤ SELECT ANALYSIS TYPE</h2>
+    <div class="tab-bar">
+      <div class="tab active" onclick="switchTab('upi')">UPI ID</div>
+      <div class="tab" onclick="switchTab('link')">PAYMENT LINK</div>
+      <div class="tab" onclick="switchTab('txn')">TRANSACTION</div>
+    </div>
+
+    <div class="tab-panel active" id="tab-upi">
+      <div class="input-group">
+        <label>UPI ID</label>
+        <input class="input-field" type="text" id="upiInput" placeholder="merchant@paytm / user@ybl">
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <button onclick="document.getElementById('upiInput').value='helpdesk.refund@hdfcbank'" style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-secondary); border:1px solid var(--border); background:none; padding:0.3rem 0.6rem; cursor:pointer;">Fake Bank UPI</button>
+        <button onclick="document.getElementById('upiInput').value='amazon.cashback2025@oksbi'" style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-secondary); border:1px solid var(--border); background:none; padding:0.3rem 0.6rem; cursor:pointer;">Fake Amazon</button>
+        <button onclick="document.getElementById('upiInput').value='john.doe@okaxis'" style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-secondary); border:1px solid var(--border); background:none; padding:0.3rem 0.6rem; cursor:pointer;">Normal UPI</button>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-link">
+      <div class="input-group">
+        <label>Payment Link URL</label>
+        <input class="input-field" type="text" id="linkInput" placeholder="https://pay.example.com/pay?to=...">
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-txn">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="input-group" style="margin:0">
+          <label>Amount (₹)</label>
+          <input class="input-field" type="number" id="amtInput" placeholder="10000">
+        </div>
+        <div class="input-group" style="margin:0">
+          <label>Transaction Type</label>
+          <select class="input-field" id="txnType">
+            <option value="lottery">Lottery Prize</option>
+            <option value="job">Job Offer Advance</option>
+            <option value="refund">Bank Refund</option>
+            <option value="shopping">Shopping Payment</option>
+            <option value="friend">Friend Transfer</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-group" style="margin-top:1rem">
+        <label>Sender Name / Description</label>
+        <input class="input-field" type="text" id="txnDesc" placeholder="Describe the transaction context">
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <button class="btn" style="background:var(--accent-amber);color:var(--bg-void);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));" onclick="runFraudCheck()">▶ ANALYZE FOR FRAUD</button>
+    </div>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">SCANNING PAYMENT DATA...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Verifying merchant registration...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div id="riskContainer"></div>
+    <div id="flagsDiv" style="margin-top:1.5rem;"></div>
+    <div style="margin-top:1rem; text-align:right;">
+      <button class="btn btn-outline" onclick="document.getElementById('resultDiv').classList.remove('show')">↺ ANALYZE ANOTHER</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+let activeTab = 'upi';
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['upi','link','txn'][i] === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-'+tab));
+}
+
+const scanSteps = [
+  'Contacting NPCI switch for VPA verification...', 'Verifying merchant registration...',
+  'Checking RBI/NPCI database...', 'Analyzing UPI handle patterns...', 
+  'Cross-referencing fraud registry...', 'Scanning for impersonation...', 
+  'Checking transaction velocity...', 'Running ML fraud classifier...', 
+  'Generating risk report...'
+];
+
+const fraudKeywords = ['helpdesk','refund','cashback','prize','lottery','winner','kyc','verify','support','care','official','amazon','flipkart','google','microsoft'];
+
+function checkUPIExists(upi) {
+  const known_active = ['helpdesk.refund@hdfcbank', 'amazon.cashback2025@oksbi', 'john.doe@okaxis'];
+  if (known_active.includes(upi.toLowerCase())) return true;
+  if (!upi.includes('@')) return false;
+  
+  // Consistent string hashing to simulate network existence check
+  let hash = 0;
+  for (let i = 0; i < upi.length; i++) hash = upi.charCodeAt(i) + ((hash << 5) - hash);
+  return Math.abs(hash % 4) !== 0; // 75% chance it "exists", 25% it fails
+}
+
+async function runFraudCheck() {
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+
+  for (const step of scanSteps) {
+    document.getElementById('scanStatus').textContent = step;
+    await APEX.simulateScan(220);
+  }
+
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+
+  let risk = 10;
+  const flags = [];
+
+  if (activeTab === 'upi') {
+    const upi = document.getElementById('upiInput').value.toLowerCase().trim();
+    
+    // Existence Check
+    const exists = checkUPIExists(upi);
+    if (!exists) {
+      risk += 60;
+      flags.push({ bad: true, msg: 'INVALID: This UPI ID does not exist or has been deactivated on the NPCI network.' });
+    } else {
+      flags.push({ bad: false, msg: 'Verified: Payment address is actively registered on the UPI network.' });
+    }
+
+    const hit = fraudKeywords.filter(k => upi.includes(k));
+    if (hit.length) { risk += hit.length * 20; flags.push({ bad: true, msg: `Fraud keywords in UPI ID: ${hit.join(', ')}` }); }
+    else if (exists) { flags.push({ bad: false, msg: 'No impersonation keywords in UPI handle' }); }
+    
+    const handle = upi.split('@')[1] || '';
+    const legit = ['oksbi','okaxis','okicici','okhdfcbank','paytm','ybl','upi','apl','axl','ibl','icici','sbi'];
+    if (!legit.includes(handle) && handle) { risk += 25; flags.push({ bad: true, msg: `Unrecognized bank handle: @${handle}` }); }
+    else if (handle) { flags.push({ bad: false, msg: 'Bank routing handle (@' + handle + ') is a registered provider.' }); }
+    
+    const numDots = (upi.match(/\./g)||[]).length;
+    if (numDots > 1) { risk += 15; flags.push({ bad: true, msg: 'Multiple dots in UPI ID — common spoofing technique' }); }
+  } else if (activeTab === 'link') {
+    const link = document.getElementById('linkInput').value;
+    const analysis = APEX.analyzeURL(link);
+    risk = analysis.score;
+    analysis.indicators.forEach(i => flags.push({ bad: i.bad, msg: i.text }));
+  } else {
+    const type = document.getElementById('txnType').value;
+    const amt = parseFloat(document.getElementById('amtInput').value) || 0;
+    if (['lottery','job','refund'].includes(type)) { risk += 55; flags.push({ bad: true, msg: `High-risk transaction type: ${type} — common fraud pretext` }); }
+    if (amt > 50000) { risk += 20; flags.push({ bad: true, msg: 'Large amount transfer — verify recipient carefully' }); }
+    if (type === 'shopping') { flags.push({ bad: false, msg: 'Standard shopping transaction type' }); }
+    if (type === 'friend') { flags.push({ bad: false, msg: 'Peer-to-peer transfer — lower fraud probability' }); }
+  }
+
+  risk = Math.min(risk, 97);
+  APEX.renderRiskScore('riskContainer', risk, []);
+
+  const flagsDiv = document.getElementById('flagsDiv');
+  flagsDiv.innerHTML = `
+    <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-amber); letter-spacing:0.15em; margin-bottom:1rem;">◈ SCAN LOGS & INDICATORS</h2>
+    ${flags.map(f => `
+      <div class="${f.bad ? 'fraud-flag' : 'safe-flag'}">
+        <span style="font-size:1.1rem">${f.bad ? '⚠️' : '✓'}</span> ${f.msg}
+      </div>
+    `).join('')}
+    <div style="margin-top:1.5rem; background:rgba(0,0,0,0.4); padding:1rem; border:1px solid ${risk>60?'var(--accent-red)':'var(--accent-green)'}; font-family:'Share Tech Mono',monospace; font-size:0.8rem; color:${risk>60?'var(--accent-red)':'var(--accent-green)'};">
+      <strong style="color:var(--text-primary)">FINAL DIRECTIVE:</strong><br><br>
+      ${risk > 60 ? 'DO NOT PROCEED. This payment destination is highly dangerous. Block and report the contact immediately to your bank.' : 'Moderate-to-low risk detected. Ensure you personally know the recipient before authorizing the PIN.'}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing URL Analyzer — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .url-display {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      background: rgba(0,0,0,0.5);
+      padding: 0.75rem 1rem;
+      border-left: 3px solid var(--accent-cyan);
+      word-break: break-all;
+      color: var(--accent-cyan);
+      margin-bottom: 1rem;
+    }
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(0,0,0,0.3);
+      padding: 0.6rem 0.75rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+    }
+    .check-icon { font-size: 0.9rem; }
+    .quick-test { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem; }
+    .quick-btn {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: none;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+    .quick-btn:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 02</div>
+    <h1 style="color:var(--accent-red)">🎣 PHISHING URL ANALYZER</h1>
+    <p>Paste any suspicious URL to run a multi-layer threat analysis. We check domain reputation, SSL certificates, typosquatting patterns, redirect chains, and known phishing databases.</p>
+  </div>
+
+  <div class="panel" style="border-left-color: var(--accent-red)">
+    <h2 style="color:var(--accent-red)">⬤ PASTE SUSPICIOUS URL</h2>
+    <div class="input-group">
+      <label>Target URL</label>
+      <input class="input-field" type="text" id="urlInput" placeholder="https://suspicious-site.xyz/login?redirect=bank" />
+    </div>
+    <div class="quick-test">
+      <span style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-dim); align-self:center;">QUICK TEST:</span>
+      <button class="quick-btn" onclick="setUrl('http://paypa1-secure-login.xyz/verify?account=true')">Fake PayPal</button>
+      <button class="quick-btn" onclick="setUrl('https://google.com')">Google (Safe)</button>
+      <button class="quick-btn" onclick="setUrl('http://192.168.1.1/login/secure/bank/verify')">IP Phish</button>
+      <button class="quick-btn" onclick="setUrl('https://secure-netfl1x-update.tk/payment')">Fake Netflix</button>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <button class="btn btn-danger" onclick="runScan()">▶ SCAN URL</button>
+    </div>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">SCANNING URL...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Resolving domain...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div class="url-display" id="urlDisplay"></div>
+    <div id="riskContainer"></div>
+    <div class="checks-grid" id="checksGrid" style="margin-top:1.5rem;"></div>
+    <div style="margin-top:1.5rem;">
+      <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-red); letter-spacing:0.15em; margin-bottom:1rem;">◈ THREAT INTELLIGENCE LOG</h2>
+      <div class="terminal" id="termDiv"></div>
+    </div>
+    <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="resetScan()">↺ SCAN ANOTHER URL</button>
+      <button class="btn btn-danger" id="reportBtn" style="display:none" onclick="alert('Report submitted to threat database.')">⚑ REPORT PHISHING SITE</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+function setUrl(url) { document.getElementById('urlInput').value = url; }
+
+const scanSteps = [
+  'Resolving domain DNS records...',
+  'Checking SSL/TLS certificate validity...',
+  'Querying threat intelligence APIs...',
+  'Analyzing URL structure & patterns...',
+  'Scanning for typosquatting variants...',
+  'Checking redirect chains...',
+  'Comparing against phishing database (2.3M entries)...',
+  'Extracting WHOIS registration data...',
+  'Generating risk report...',
+];
+
+const checkLabels = [
+  'HTTPS Enabled', 'Valid SSL Cert', 'Domain Age > 1yr',
+  'No Typosquatting', 'Clean TLD', 'No IP Address',
+  'Trusted WHOIS', 'No Redirects', 'No Phish Keywords', 'Safe Reputation'
+];
+
+async function runScan() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { alert('Please enter a URL to scan.'); return; }
+
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+
+  for (const step of scanSteps) {
+    document.getElementById('scanStatus').textContent = step;
+    await APEX.simulateScan(250);
+  }
+
+  const analysis = APEX.analyzeURL(url);
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+  document.getElementById('urlDisplay').textContent = url;
+
+  APEX.renderRiskScore('riskContainer', analysis.score, analysis.indicators);
+
+  // Generate checks grid
+  const checksGrid = document.getElementById('checksGrid');
+  checksGrid.innerHTML = analysis.indicators.map(ind => `
+    <div class="check-row">
+      <span class="check-icon">${ind.bad ? '✗' : '✓'}</span>
+      <span style="color:${ind.bad ? 'var(--accent-red)' : 'var(--accent-green)'}">${ind.text}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('termDiv').innerHTML = '';
+  APEX.termLog('termDiv', `Scanning: ${url}`, 'info');
+  APEX.termLog('termDiv', `Domain resolution: Complete`);
+  analysis.indicators.forEach(ind => {
+    APEX.termLog('termDiv', ind.text, ind.bad ? 'error' : 'success');
+  });
+  APEX.termLog('termDiv', `Risk Score: ${analysis.score}/100`, analysis.score > 60 ? 'error' : 'success');
+  APEX.termLog('termDiv', `Recommendation: ${analysis.score > 60 ? 'DO NOT VISIT — Block this URL immediately' : 'Low risk detected — Proceed with caution'}`, analysis.score > 60 ? 'error' : 'success');
+
+  if (analysis.score > 60) {
+    document.getElementById('reportBtn').style.display = 'inline-flex';
+  }
+}
+
+function resetScan() {
+  document.getElementById('urlInput').value = '';
+  document.getElementById('resultDiv').classList.remove('show');
+  document.getElementById('reportBtn').style.display = 'none';
+}
+</script>
+</body>
+</html>

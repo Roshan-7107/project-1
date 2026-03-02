@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APEX SECURE — AI Cybersecurity Platform</title>
+  <link rel="stylesheet" href="./css/main.css">
+  <style>
+    .hero { padding-top: 5rem; }
+    .threat-ticker {
+      background: rgba(255,0,60,0.08);
+      border-top: 1px solid rgba(255,0,60,0.2);
+      border-bottom: 1px solid rgba(255,0,60,0.2);
+      padding: 0.5rem 0;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+    .ticker-inner {
+      display: flex;
+      gap: 3rem;
+      animation: ticker 25s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-inner span {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent-red);
+      letter-spacing: 0.05em;
+    }
+    .ticker-inner span::before { content: '⚠ '; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .feature-card[data-accent="cyan"] { --card-accent: var(--accent-cyan); }
+    .feature-card[data-accent="red"] { --card-accent: var(--accent-red); }
+    .feature-card[data-accent="green"] { --card-accent: var(--accent-green); }
+    .feature-card[data-accent="amber"] { --card-accent: var(--accent-amber); }
+    .feature-card[data-accent="purple"] { --card-accent: var(--accent-purple); }
+
+    .badge-cyan { color: var(--accent-cyan); border-color: rgba(0,245,255,0.3); }
+    .badge-red { color: var(--accent-red); border-color: rgba(255,0,60,0.3); }
+    .badge-green { color: var(--accent-green); border-color: rgba(0,255,136,0.3); }
+    .badge-amber { color: var(--accent-amber); border-color: rgba(255,170,0,0.3); }
+    .badge-purple { color: var(--accent-purple); border-color: rgba(155,48,255,0.3); }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div style="display: flex; align-items: center;">
+    <a href="index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="features/deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="features/phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="features/social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="features/malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="features/password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="features/ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="features/identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="features/payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="features/document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="features/wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="features/chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="features/chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+
+  <!-- THREAT TICKER -->
+  <div class="threat-ticker">
+    <div class="ticker-inner">
+      <span>Global phishing attacks up 47% in Q1 2025</span>
+      <span>New deepfake detection bypass discovered</span>
+      <span>1.2M credentials leaked in recent breach</span>
+      <span>AI-generated scam messages at all-time high</span>
+      <span>UPI fraud incidents spiked 230% in 2024</span>
+      <span>Zero-day exploit targets mobile banking apps</span>
+      <span>Global phishing attacks up 47% in Q1 2025</span>
+      <span>New deepfake detection bypass discovered</span>
+      <span>1.2M credentials leaked in recent breach</span>
+      <span>AI-generated scam messages at all-time high</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tag">// THREAT INTELLIGENCE PLATFORM</div>
+    <h1>
+      <span class="apex">APEX</span><br>
+      <span class="secure">SECURE</span>
+    </h1>
+    
+    <div class="slogan-container">
+      <span class="slogan-word delay-1">SCAN.</span>
+      <span class="slogan-word delay-2">DETECT.</span>
+      <span class="slogan-word delay-3">PROTECT.</span>
+    </div>
+
+    <style>
+      .slogan-container {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 1.3rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+      }
+      .slogan-word {
+        color: transparent;
+        background: linear-gradient(90deg, var(--text-secondary), #fff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: cyberReveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, pulseGlow 3s infinite alternate;
+      }
+      .delay-1 { animation-delay: 0.2s, 1s; color: var(--accent-cyan); text-shadow: var(--glow-cyan); background: none; -webkit-background-clip: initial; background-clip: initial; }
+      .delay-2 { animation-delay: 0.6s, 1.5s; color: var(--accent-amber); text-shadow: 0 0 15px rgba(255,170,0,0.5); background: none; -webkit-background-clip: initial; background-clip: initial; }
+      .delay-3 { animation-delay: 1.0s, 2s; color: var(--accent-red); text-shadow: var(--glow-red); background: none; -webkit-background-clip: initial; background-clip: initial; }
+
+      @keyframes cyberReveal {
+        0% { opacity: 0; transform: translateY(15px) scale(0.9); filter: blur(4px); }
+        50% { opacity: 0.5; filter: blur(2px); }
+        100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      }
+      @keyframes pulseGlow {
+        0% { filter: brightness(1) drop-shadow(0 0 5px currentColor); }
+        100% { filter: brightness(1.3) drop-shadow(0 0 15px currentColor); }
+      }
+    </style>
+
+    <p class="hero-sub">AI-powered unified cybersecurity platform. Detect deepfakes, phishing, malware, and digital fraud in real-time — with full explainability.</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="features/deepfake.html" class="btn btn-primary">▶ START SCANNING</a>
+      <a href="features/chatbot.html" class="btn btn-outline">⊕ AI ASSISTANT</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div style="max-width:900px; margin:0 auto; padding:0 2rem;">
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-value" id="s1">0</div>
+        <div class="stat-label">Threats Blocked</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="s2">0</div>
+        <div class="stat-label">Scans Today</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="s3">0</div>
+        <div class="stat-label">Deepfakes Caught</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="s4">0<span style="font-size:1rem">%</span></div>
+        <div class="stat-label">Accuracy Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="section-title">// SECURITY MODULES</div>
+    <div class="features-grid">
+
+      <a href="features/deepfake.html" class="feature-card" data-accent="cyan">
+        <span class="feature-icon">👁️</span>
+        <h3>DEEPFAKE DETECTION</h3>
+        <p>Upload images or video frames to detect AI-generated faces, synthetic media, and deepfake manipulation using computer vision analysis.</p>
+        <span class="feature-badge badge-cyan">◈ VISION AI</span>
+      </a>
+
+      <a href="features/phishing.html" class="feature-card" data-accent="red">
+        <span class="feature-icon">🎣</span>
+        <h3>PHISHING URL ANALYZER</h3>
+        <p>Scan suspicious URLs and websites for phishing indicators, typosquatting, malicious redirects, and fake login pages.</p>
+        <span class="feature-badge badge-red">◈ THREAT INTEL</span>
+      </a>
+
+      <a href="features/social-engineering.html" class="feature-card" data-accent="amber">
+        <span class="feature-icon">🧠</span>
+        <h3>SOCIAL ENGINEERING DETECTOR</h3>
+        <p>Paste suspicious messages, emails, or texts. NLP analysis detects manipulation tactics, urgency triggers, and scam patterns.</p>
+        <span class="feature-badge badge-amber">◈ NLP ENGINE</span>
+      </a>
+
+      <a href="features/malware.html" class="feature-card" data-accent="red">
+        <span class="feature-icon">📱</span>
+        <h3>MOBILE MALWARE SCANNER</h3>
+        <p>Analyze Android APK permissions and behaviors to identify malicious apps, spyware, ransomware, and privacy risks.</p>
+        <span class="feature-badge badge-red">◈ STATIC ANALYSIS</span>
+      </a>
+
+      <a href="features/password.html" class="feature-card" data-accent="green">
+        <span class="feature-icon">🔐</span>
+        <h3>PASSWORD STRENGTH CHECKER</h3>
+        <p>Evaluate password strength, detect credential leaks, and get recommendations for creating unbreakable passphrases.</p>
+        <span class="feature-badge badge-green">◈ CREDENTIAL CHECK</span>
+      </a>
+
+      <a href="features/ai-content.html" class="feature-card" data-accent="purple">
+        <span class="feature-icon">🤖</span>
+        <h3>AI CONTENT DETECTION</h3>
+        <p>Determine if text was written by an AI language model. Detect synthetic content used in misinformation and scam campaigns.</p>
+        <span class="feature-badge badge-purple">◈ CLASSIFIER</span>
+      </a>
+
+      <a href="features/identity.html" class="feature-card" data-accent="cyan">
+        <span class="feature-icon">🪪</span>
+        <h3>IDENTITY THEFT MONITOR</h3>
+        <p>Check if your email, phone, or username has been exposed in data breaches or used for fraudulent account creation.</p>
+        <span class="feature-badge badge-cyan">◈ DARK WEB SCAN</span>
+      </a>
+
+      <a href="features/payment-fraud.html" class="feature-card" data-accent="amber">
+        <span class="feature-icon">💳</span>
+        <h3>PAYMENT FRAUD DETECTION</h3>
+        <p>Analyze UPI IDs, payment links, and QR codes for fraud indicators, fake merchant profiles, and financial scam patterns.</p>
+        <span class="feature-badge badge-amber">◈ FINTECH AI</span>
+      </a>
+
+      <a href="features/document.html" class="feature-card" data-accent="green">
+        <span class="feature-icon">📄</span>
+        <h3>DOCUMENT TAMPERING</h3>
+        <p>Upload documents to detect manipulation, metadata inconsistencies, digital forgery, and evidence tampering in PDF/image files.</p>
+        <span class="feature-badge badge-green">◈ FORENSICS</span>
+      </a>
+
+      <a href="features/wifi.html" class="feature-card" data-accent="red">
+        <span class="feature-icon">📡</span>
+        <h3>NETWORK RISK ANALYZER</h3>
+        <p>Assess your network environment for risks including evil twin APs, man-in-the-middle attacks, and insecure configurations.</p>
+        <span class="feature-badge badge-red">◈ NETWORK SCAN</span>
+      </a>
+
+      <a href="features/chatbot-scam.html" class="feature-card" data-accent="purple">
+        <span class="feature-icon">💬</span>
+        <h3>AI CHATBOT SCAM DETECTOR</h3>
+        <p>Identify whether you're talking to an AI scam bot. Paste conversations to detect bot-like patterns and manipulation scripts.</p>
+        <span class="feature-badge badge-purple">◈ BOT ANALYSIS</span>
+      </a>
+
+      <a href="features/chatbot.html" class="feature-card" data-accent="cyan">
+        <span class="feature-icon">⚡</span>
+        <h3>APEX AI ASSISTANT</h3>
+        <p>Get real-time cybersecurity guidance from our AI chatbot. Ask about threats, best practices, and incident response.</p>
+        <span class="feature-badge badge-cyan">◈ LIVE SUPPORT</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- GLOBAL THREAT STATISTICS -->
+  <section class="global-stats-container">
+    <div class="section-title" style="text-align:center; margin-bottom: 2rem; border:none; display:block;">// GLOBAL CYBER THREAT INTELLIGENCE (2024-2025) </div>
+    <div class="global-stats-grid">
+      
+      <div class="global-stat-card" style="--card-accent: var(--accent-red)">
+        <div class="g-stat-val">$8 Trillion</div>
+        <div class="g-stat-label">Annual Cybercrime Damages</div>
+        <div class="g-stat-desc">If cybercrime were a country, it would have the 3rd largest economy in the world.</div>
+      </div>
+
+      <div class="global-stat-card" style="--card-accent: var(--accent-amber)">
+        <div class="g-stat-val">33,000+</div>
+        <div class="g-stat-label">Daily Scam Victims</div>
+        <div class="g-stat-desc">Nearly 97 cybercrime victims are recorded every single hour globally.</div>
+      </div>
+
+      <div class="global-stat-card" style="--card-accent: var(--accent-cyan)">
+        <div class="g-stat-val">$4.45 Mil</div>
+        <div class="g-stat-label">Avg. Data Breach Cost</div>
+        <div class="g-stat-desc">The average local cost of a corporate data breach reached an all-time high in 2024.</div>
+      </div>
+
+      <div class="global-stat-card" style="--card-accent: var(--accent-purple)">
+        <div class="g-stat-val">3.4 Billion</div>
+        <div class="g-stat-label">Daily Phishing Emails</div>
+        <div class="g-stat-desc">Over 1.2 trillion deceptive phishing emails are blasted across the internet annually.</div>
+      </div>
+
+      <div class="global-stat-card" style="--card-accent: var(--accent-green)">
+        <div class="g-stat-val">300,000</div>
+        <div class="g-stat-label">New Malware Daily</div>
+        <div class="g-stat-desc">Over 300,000 extremely targeted new pieces of malware apps are created daily.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    APEX SECURE © 2025 — AI-Powered Threat Intelligence | Educational Platform
+  </footer>
+</div>
+
+<script src="js/apex.js"></script>
+<script>
+  // Animate stats on load
+  window.addEventListener('load', () => {
+    const stats = [
+      { id: 's1', target: 84723 },
+      { id: 's2', target: 3841 },
+      { id: 's3', target: 1247 },
+    ];
+    stats.forEach(s => {
+      const el = document.getElementById(s.id);
+      APEX.animateCounter(el, s.target, 2000);
+    });
+    // Accuracy
+    let acc = 0;
+    const s4 = document.getElementById('s4');
+    const timer = setInterval(() => {
+      acc += 1;
+      if (acc > 98) { clearInterval(timer); }
+      s4.innerHTML = acc + '<span style="font-size:1rem">%</span>';
+    }, 20);
+  });
+</script>
+</body>
+</html>

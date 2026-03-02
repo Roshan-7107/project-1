@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identity Theft Monitor — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .breach-card {
+      background: rgba(255,0,60,0.07);
+      border: 1px solid rgba(255,0,60,0.2);
+      border-left: 3px solid var(--accent-red);
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      animation: fadeIn 0.3s ease;
+    }
+    .breach-card h4 {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      color: var(--accent-red);
+      margin-bottom: 0.25rem;
+    }
+    .breach-card p { font-family: 'Share Tech Mono', monospace; font-size: 0.72rem; color: var(--text-secondary); }
+    .breach-card .breach-date { color: var(--text-dim); font-size: 0.65rem; margin-top: 0.3rem; }
+    .safe-msg {
+      background: rgba(0,255,136,0.07);
+      border: 1px solid rgba(0,255,136,0.2);
+      border-left: 3px solid var(--accent-green);
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .safe-msg h3 { font-family: 'Orbitron', monospace; color: var(--accent-green); font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .exposure-item {
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(0,0,0,0.3); padding: 0.75rem 1rem; margin-bottom: 0.5rem;
+    }
+    .exp-icon { font-size: 1.2rem; }
+    .exp-info { flex: 1; }
+    .exp-name { font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; color: var(--text-primary); }
+    .exp-detail { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--text-dim); }
+    .exp-status { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; padding: 0.2rem 0.5rem; border: 1px solid; }
+    .status-exposed { color: var(--accent-red); border-color: rgba(255,0,60,0.3); }
+    .status-safe { color: var(--accent-green); border-color: rgba(0,255,136,0.3); }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span>▲</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 07</div>
+    <h1 style="color:var(--accent-cyan)">🪪 IDENTITY THEFT MONITOR</h1>
+    <p>Check if your email or phone has been exposed in data breaches. Our system queries multiple breach databases including dark web sources. <strong>Note: This is a simulation for educational purposes.</strong></p>
+  </div>
+
+  <div class="panel">
+    <h2>⬤ ENTER IDENTITY DETAILS</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="input-group" style="margin:0">
+        <label>Email Address</label>
+        <input class="input-field" type="email" id="emailInput" placeholder="user@example.com">
+      </div>
+      <div class="input-group" style="margin:0">
+        <label>Phone Number (optional)</label>
+        <input class="input-field" type="text" id="phoneInput" placeholder="+91 9876543210">
+      </div>
+    </div>
+    <div class="input-group" style="margin-top:1rem">
+      <label>Username (optional)</label>
+      <input class="input-field" type="text" id="usernameInput" placeholder="your_username">
+    </div>
+    <div style="margin-top:0.5rem; font-family:'Share Tech Mono',monospace; font-size:0.68rem; color:var(--text-dim);">
+      ⚠ Educational simulation only. No data is stored or transmitted.
+    </div>
+    <div style="margin-top:1.5rem;">
+      <button class="btn btn-primary" onclick="runCheck()">▶ CHECK FOR BREACHES</button>
+    </div>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">SCANNING BREACH DATABASES...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Querying HaveIBeenPwned...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div id="mainResult"></div>
+    <div id="exposurePanel" style="margin-top:1.5rem;"></div>
+    <div style="margin-top:1rem; text-align:right;">
+      <button class="btn btn-outline" onclick="document.getElementById('resultDiv').classList.remove('show')">↺ CHECK ANOTHER</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+const breachDatabases = [
+  { name: 'LinkedIn 2021', date: 'Jun 2021', records: '700M', exposed: ['Email', 'Phone', 'Location'] },
+  { name: 'Facebook 2019', date: 'Apr 2019', records: '533M', exposed: ['Email', 'Phone', 'Name'] },
+  { name: 'Adobe 2013', date: 'Oct 2013', records: '153M', exposed: ['Email', 'Password hash'] },
+  { name: 'Canva 2019', date: 'May 2019', records: '137M', exposed: ['Email', 'Username', 'Name'] },
+  { name: 'Dropbox 2012', date: 'Jul 2012', records: '69M', exposed: ['Email', 'Hashed password'] },
+  { name: 'Twitter 2022', date: 'Nov 2022', records: '400M', exposed: ['Email', 'Phone'] },
+  { name: 'Bigbasket 2020', date: 'Oct 2020', records: '20M', exposed: ['Email', 'Phone', 'Address'] },
+];
+
+const scanSteps = [
+  'Querying HaveIBeenPwned API...', 'Scanning dark web forums...',
+  'Checking leaked credential dumps...', 'Searching paste databases...',
+  'Analyzing breach metadata...', 'Cross-referencing 12B+ records...',
+  'Scanning Telegram breach channels...', 'Compiling exposure report...'
+];
+
+async function runCheck() {
+  const email = document.getElementById('emailInput').value.trim();
+  if (!email) { alert('Please enter an email address.'); return; }
+
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+
+  for (const step of scanSteps) {
+    document.getElementById('scanStatus').textContent = step;
+    await APEX.simulateScan(300);
+  }
+
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+
+  // Simulate: gmail/hotmail/yahoo more likely to be in breaches (popular)
+  const knownDomains = ['gmail.com','hotmail.com','yahoo.com','outlook.com'];
+  const domain = email.split('@')[1] || '';
+  const isPopular = knownDomains.includes(domain.toLowerCase());
+
+  // Pick random breaches
+  const numBreaches = isPopular ? Math.floor(Math.random()*4)+2 : Math.floor(Math.random()*3);
+  const shuffled = [...breachDatabases].sort(() => Math.random()-0.5);
+  const found = shuffled.slice(0, numBreaches);
+
+  if (found.length === 0) {
+    document.getElementById('mainResult').innerHTML = `
+      <div class="safe-msg">
+        <h3>✓ NO BREACHES DETECTED</h3>
+        <p style="font-family:'Share Tech Mono',monospace; font-size:0.8rem; color:var(--text-secondary); margin-top:0.5rem;">
+          ${email} was not found in our breach database.<br>Stay vigilant and enable 2FA on all accounts.
+        </p>
+      </div>
+    `;
+    document.getElementById('exposurePanel').innerHTML = '';
+  } else {
+    document.getElementById('mainResult').innerHTML = `
+      <div style="background:rgba(255,0,60,0.08); border:1px solid rgba(255,0,60,0.25); padding:1.5rem; margin-bottom:1.5rem;">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <div class="risk-circle risk-high" style="width:70px;height:70px; flex-shrink:0;">
+            <span class="score-num" style="font-size:1.3rem">${found.length}</span>
+            <span class="score-pct">LEAKS</span>
+          </div>
+          <div>
+            <h3 style="font-family:'Orbitron',monospace; color:var(--accent-red); margin-bottom:0.3rem;">DATA EXPOSED IN ${found.length} BREACH${found.length>1?'ES':''}</h3>
+            <p style="color:var(--text-secondary); font-size:0.85rem;">Your email was found in multiple data breach databases. Change passwords immediately and enable 2FA.</p>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('exposurePanel').innerHTML = `
+      <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-red); letter-spacing:0.15em; margin-bottom:1rem;">◈ BREACHES FOUND</h2>
+      ${found.map(b => `
+        <div class="breach-card">
+          <h4>⚡ ${b.name}</h4>
+          <p>Exposed data: ${b.exposed.join(' • ')}</p>
+          <p>Records affected: ${b.records} users</p>
+          <div class="breach-date">Breach date: ${b.date}</div>
+        </div>
+      `).join('')}
+      <div style="margin-top:1.5rem;">
+        <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-amber); letter-spacing:0.15em; margin-bottom:1rem;">◈ WHAT WAS EXPOSED</h2>
+        ${['Email Address','Phone Number','Password Hash','Location Data','Username'].map((item,i) => {
+          const exposed = i < found.length;
+          return `<div class="exposure-item">
+            <span class="exp-icon">${['📧','📱','🔑','📍','👤'][i]}</span>
+            <div class="exp-info">
+              <div class="exp-name">${item}</div>
+              <div class="exp-detail">${exposed ? 'Found in ' + found[Math.min(i,found.length-1)].name : 'Not detected in scanned databases'}</div>
+            </div>
+            <span class="exp-status ${exposed?'status-exposed':'status-safe'}">${exposed?'EXPOSED':'SAFE'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+}
+</script>
+</body>
+</html>

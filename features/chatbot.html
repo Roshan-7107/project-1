@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APEX AI Assistant — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .chat-container { display: flex; flex-direction: column; height: calc(100vh - 280px); min-height: 500px; position: relative; }
+    .chat-window {
+      flex: 1; background: rgba(6, 14, 28, 0.4); border: 1px solid rgba(0, 245, 255, 0.15);
+      border-radius: 12px; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+    }
+    .chat-window::-webkit-scrollbar { width: 6px; }
+    .chat-window::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 8px; }
+    .chat-window::-webkit-scrollbar-thumb { background: rgba(0, 245, 255, 0.3); border-radius: 8px; }
+    .chat-window::-webkit-scrollbar-thumb:hover { background: rgba(0, 245, 255, 0.6); }
+
+    .chat-msg { max-width: 80%; animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: translateY(10px); }
+    .chat-msg.bot { align-self: flex-start; }
+    .chat-msg.user { align-self: flex-end; }
+    
+    .chat-bubble {
+      padding: 1rem 1.25rem; font-size: 0.95rem; line-height: 1.6; position: relative;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .bot .chat-bubble {
+      background: linear-gradient(135deg, rgba(8, 20, 38, 0.95) 0%, rgba(4, 10, 20, 0.95) 100%);
+      border: 1px solid rgba(0, 245, 255, 0.2); border-left: 3px solid var(--accent-cyan);
+      border-radius: 2px 16px 16px 16px; color: var(--text-primary);
+    }
+    .user .chat-bubble {
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.15) 0%, rgba(0, 150, 255, 0.05) 100%);
+      border: 1px solid rgba(0, 245, 255, 0.3); border-right: 3px solid var(--accent-cyan);
+      border-radius: 16px 2px 16px 16px; color: #fff; text-align: left;
+    }
+    
+    .msg-label {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      color: var(--text-dim); margin-bottom: 0.4rem; letter-spacing: 0.1em;
+    }
+    .bot .msg-label { text-align: left; margin-left: 2px; }
+    .user .msg-label { text-align: right; margin-right: 2px; color: rgba(0, 245, 255, 0.7); }
+    
+    .chat-input-area {
+      display: flex; gap: 0.75rem; margin-top: 1.2rem; align-items: center;
+      background: rgba(10, 22, 40, 0.8); padding: 0.75rem; border: 1px solid rgba(0, 245, 255, 0.2);
+      border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+    }
+    .chat-input-area .input-field { 
+      flex: 1; margin: 0; background: transparent; border: none; box-shadow: none;
+      padding: 0.5rem; font-size: 1rem;
+    }
+    .chat-input-area .input-field:focus { outline: none; }
+    
+    .quick-questions {
+      display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; justify-content: center;
+    }
+    .qq-btn {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.02); padding: 0.4rem 0.8rem; cursor: pointer; transition: all 0.2s;
+      border-radius: 20px; text-transform: uppercase;
+    }
+    .qq-btn:hover { 
+      color: var(--accent-cyan); border-color: var(--accent-cyan);
+      background: rgba(0, 245, 255, 0.05); transform: translateY(-2px);
+    }
+    
+    .typing-indicator { display: none; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; align-self: flex-start;}
+    .typing-indicator.show { display: flex; animation: slideUp 0.3s forwards; }
+    .dot-anim { display: flex; gap: 5px; }
+    .dot-anim span {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent-cyan); animation: dotBounce 1.4s infinite ease-in-out both;
+      box-shadow: 0 0 5px var(--accent-cyan);
+    }
+    .dot-anim span:nth-child(1) { animation-delay: -0.32s; }
+    .dot-anim span:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes dotBounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+    @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span style="color:var(--accent-red)">&#9650;</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page" style="max-width:900px">
+
+  <div class="feature-header" style="margin-bottom:1.5rem">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 12</div>
+    <h1 style="color:var(--accent-cyan)">&#9889; APEX AI ASSISTANT</h1>
+    <p>Ask me anything about cybersecurity — threats, best practices, incident response, or how to stay safe online.</p>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-window" id="chatWindow">
+      <div class="chat-msg bot">
+        <div class="msg-label">APEX AI &#9679; ONLINE</div>
+        <div class="chat-bubble">Hello! I am APEX AI, your cybersecurity assistant. I can help you with threat detection, security best practices, understanding cyber attacks, and protecting your digital identity. What would you like to know?</div>
+      </div>
+    </div>
+    <div class="typing-indicator" id="typingIndicator">
+      <span style="font-family:'Share Tech Mono',monospace; font-size:0.7rem; color:var(--text-dim)">APEX AI is analyzing</span>
+      <div class="dot-anim"><span></span><span></span><span></span></div>
+    </div>
+    <div class="chat-input-area">
+      <input class="input-field" type="text" id="chatInput" placeholder="Ask about cybersecurity..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="btn btn-primary" onclick="sendMsg()" style="white-space:nowrap; padding:0.85rem 1.5rem;">SEND</button>
+    </div>
+    <div class="quick-questions">
+      <button class="qq-btn" onclick="askQuick('How do I detect a phishing email?')">Detect phishing?</button>
+      <button class="qq-btn" onclick="askQuick('What is a deepfake and how do I spot one?')">What is deepfake?</button>
+      <button class="qq-btn" onclick="askQuick('How do I create a strong password?')">Strong password tips</button>
+      <button class="qq-btn" onclick="askQuick('What should I do if my data is breached?')">Data breach response</button>
+      <button class="qq-btn" onclick="askQuick('Is public WiFi safe to use?')">Public WiFi safety</button>
+      <button class="qq-btn" onclick="askQuick('What is two-factor authentication?')">What is 2FA?</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script src="../js/chat-kb.js"></script>
+<script>
+function addMsg(text, role) {
+  const win = document.getElementById('chatWindow');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.innerHTML = `
+    <div class="msg-label">${role === 'bot' ? 'APEX AI &#9679; ' + new Date().toLocaleTimeString() : 'YOU &#9679; ' + new Date().toLocaleTimeString()}</div>
+    <div class="chat-bubble">${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div>
+  `;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addMsg(msg, 'user');
+  document.getElementById('typingIndicator').classList.add('show');
+  await APEX.simulateScan(800 + Math.random()*600);
+  document.getElementById('typingIndicator').classList.remove('show');
+  // Use the advanced getter from chat-kb.js
+  addMsg(getApexResponse(msg), 'bot'); 
+}
+
+function askQuick(q) {
+  document.getElementById('chatInput').value = q;
+  sendMsg();
+}
+</script>
+</body>
+</html>

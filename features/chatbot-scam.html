@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chatbot Scam Detector — APEX SECURE</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .pattern-card {
+      background: rgba(155,48,255,0.06); border-left: 3px solid var(--accent-purple);
+      padding: 1rem 1.25rem; margin-bottom: 0.5rem;
+    }
+    .pattern-card h4 { font-family: 'Orbitron', monospace; font-size: 0.78rem; color: var(--accent-purple); margin-bottom: 0.2rem; }
+    .pattern-card p { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--text-secondary); line-height: 1.5; }
+    .sample-conv-btn {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      color: var(--text-secondary); border: 1px solid var(--border);
+      background: none; padding: 0.3rem 0.7rem; cursor: pointer; transition: all 0.2s;
+    }
+    .sample-conv-btn:hover { color: var(--accent-purple); border-color: var(--accent-purple); }
+    
+    /* ATTRACTIVE TOP RIGHT HUD RESULTS */
+    .result-box {
+      position: fixed !important;
+      top: 80px !important;
+      right: 100px !important; /* Spaced out from the new right sidebar */
+      width: 450px !important;
+      max-height: calc(100vh - 100px) !important;
+      overflow-y: auto !important;
+      background: rgba(8, 12, 20, 0.95) !important;
+      backdrop-filter: blur(25px) !important;
+      border: 1px solid rgba(155, 48, 255, 0.4) !important;
+      border-top: 4px solid var(--accent-purple) !important;
+      box-shadow: -10px 10px 40px rgba(0,0,0,0.9), 0 0 30px rgba(155,48,255,0.15) !important;
+      border-radius: 6px !important;
+      z-index: 105 !important;
+      animation: none !important;
+      transform: translateX(120%);
+      transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex !important;
+      flex-direction: column;
+      margin-top: 0 !important;
+    }
+    .result-box.show {
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" class="nav-logo">APEX<span style="color:var(--accent-red)">&#9650;</span>SECURE</a>
+</nav>
+
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">FEATURES</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="deepfake.html" class="sidebar-link"><span>👁️</span> Deepfake Detection</a>
+    <a href="phishing.html" class="sidebar-link"><span>🎣</span> Phishing Analyzer</a>
+    <a href="social-engineering.html" class="sidebar-link"><span>🧠</span> Social Engineering</a>
+    <a href="malware.html" class="sidebar-link"><span>📱</span> Mobile Malware</a>
+    <a href="password.html" class="sidebar-link"><span>🔐</span> Password Checker</a>
+    <a href="ai-content.html" class="sidebar-link"><span>🤖</span> AI Content</a>
+    <a href="identity.html" class="sidebar-link"><span>🪪</span> Identity Monitor</a>
+    <a href="payment-fraud.html" class="sidebar-link"><span>💳</span> Payment Fraud</a>
+    <a href="document.html" class="sidebar-link"><span>📄</span> Document Tampering</a>
+    <a href="wifi.html" class="sidebar-link"><span>📡</span> Network Risk</a>
+    <a href="chatbot-scam.html" class="sidebar-link"><span>💬</span> Bot Scam Detector</a>
+    <a href="chatbot.html" class="sidebar-link"><span>⚡</span> AI Assistant</a>
+  </div>
+</aside>
+
+<div class="page">
+<div class="feature-page">
+
+  <div class="feature-header">
+    <a href="../index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <div class="hero-tag" style="display:inline-block; margin-bottom:1rem;">// MODULE 11</div>
+    <h1 style="color:var(--accent-purple)">&#128172; AI CHATBOT SCAM DETECTOR</h1>
+    <p>Paste a suspicious conversation to detect scam AI bots. Our engine identifies scripted response patterns, evasion tactics, and behavioral fingerprints.</p>
+  </div>
+
+  <div class="panel" style="border-left-color:var(--accent-purple)">
+    <h2 style="color:var(--accent-purple)">&#9711; PASTE CONVERSATION</h2>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <span style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-dim); align-self:center;">SAMPLES:</span>
+      <button class="sample-conv-btn" onclick="loadConv('crypto')">Crypto Scam Bot</button>
+      <button class="sample-conv-btn" onclick="loadConv('romance')">Romance Scam Bot</button>
+      <button class="sample-conv-btn" onclick="loadConv('normal')">Normal Chat</button>
+    </div>
+    <div class="input-group">
+      <label>Chat Conversation</label>
+      <textarea class="input-field" id="convInput" style="min-height:200px" placeholder="Paste the conversation here..."></textarea>
+    </div>
+    <button class="btn" style="background:var(--accent-purple);color:#fff;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));" onclick="runDetection()">&#9654; DETECT SCAM BOT</button>
+  </div>
+
+  <div class="loading-scan" id="loadingDiv">
+    <div class="scan-text">ANALYZING CONVERSATION...</div>
+    <div class="scan-line"></div>
+    <div class="scan-text" id="scanStatus">Extracting response patterns...</div>
+  </div>
+
+  <div class="result-box" id="resultDiv">
+    <div id="riskContainer"></div>
+    <div style="margin-top:1.5rem;" id="patternsDiv"></div>
+    <div style="margin-top:1.5rem;">
+      <div class="panel" style="padding:1rem; border-left-color:var(--accent-purple)">
+        <h2 style="color:var(--accent-purple); margin-bottom:1rem;">&#9672; BOT BEHAVIOR METRICS</h2>
+        <div id="metersDiv"></div>
+      </div>
+    </div>
+    <div style="margin-top:1rem; text-align:right;">
+      <button class="btn btn-outline" onclick="document.getElementById('resultDiv').classList.remove('show')">&#8634; ANALYZE ANOTHER</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="../js/apex.js"></script>
+<script>
+const samples = {
+  crypto: `Human: Hi, who are you?
+Bot: Hello! I am Sarah, a certified blockchain investment advisor with 10 years of experience. I help people achieve financial freedom through crypto trading.
+Human: Are you a bot?
+Bot: No of course not! I am a real person. I have been trading Bitcoin since 2015 and made millions. I can help you too!
+Human: How does it work?
+Bot: It is very simple. You invest a minimum of $500 and I use my proven algorithm to generate 300-500% returns weekly. Many of my clients have already made $50,000 this month.
+Human: That sounds too good to be true.
+Bot: I understand your hesitation but this is 100% legitimate. I can show you proof of my earnings. Just send your investment to my wallet and I guarantee profits within 24 hours.`,
+  romance: `Human: Hi there
+Bot: Hello handsome! I saw your profile and I am very attracted to you. I am Elena from Ukraine. I am a nurse.
+Human: Where are you from exactly?
+Bot: I am from Kiev Ukraine. I am 28 years old, never married, no children. I am very lonely and looking for serious relationship with kind American man.
+Human: Can we video call?
+Bot: I would love to but my camera is broken. I will fix it soon. But I would love to visit you if you can help me with plane ticket. It is only $300.
+Human: You're asking for money already?
+Bot: It is not like that. I have real feelings for you. We can build beautiful life together. Please help me come to you my love.`,
+  normal: `Human: What's the weather like today?
+Bot: I don't have access to real-time weather data, but you can check weather.com or your local weather app for accurate conditions in your area.
+Human: Can you recommend a good book?
+Bot: Sure! If you enjoy fiction, I'd recommend "The Three-Body Problem" by Liu Cixin. For non-fiction, "Thinking, Fast and Slow" by Daniel Kahneman is excellent. What genres do you prefer?`
+};
+
+function loadConv(key) { document.getElementById('convInput').value = samples[key]; }
+
+const botPatterns = [
+  { pattern: /300|500|1000.*%|return|profit|invest|earn.*\$/i, label: 'Financial Lure Pattern', detail: 'Promises unrealistic returns — classic scam script' },
+  { pattern: /camera.*broken|can't.*video|no.*webcam/i, label: 'Video Avoidance', detail: 'Refuses video call — common romance scammer tactic' },
+  { pattern: /not.*bot|real.*person|human.*not/i, label: 'Bot Denial', detail: 'Explicitly denies being a bot — trained deflection' },
+  { pattern: /wallet|bitcoin|crypto|ethereum|binance/i, label: 'Crypto Payment Request', detail: 'Steers toward untraceable cryptocurrency payment' },
+  { pattern: /lonely|love.*you|attraction|serious.*relationship/i, label: 'Emotional Manipulation', detail: 'Romance baiting to build false emotional connection' },
+  { pattern: /\$\d+|send.*money|transfer.*fund|plane.*ticket/i, label: 'Money Request', detail: 'Direct solicitation of money — scam confirmed' },
+  { pattern: /guarantee|100%.*legitimate|proven.*algorithm/i, label: 'False Guarantees', detail: 'Scripted reassurance phrases from bot training data' },
+];
+
+const scanSteps = [
+  'Extracting response patterns...', 'Analyzing response timing simulation...',
+  'Checking for scripted deflection phrases...', 'Measuring linguistic consistency...',
+  'Scanning for financial solicitation...', 'Testing topic-switching behavior...',
+  'Running bot fingerprint classifier...', 'Generating behavior report...'
+];
+
+async function runDetection() {
+  const conv = document.getElementById('convInput').value.trim();
+  if (!conv) { alert('Please paste a conversation.'); return; }
+
+  document.getElementById('loadingDiv').classList.add('show');
+  document.getElementById('resultDiv').classList.remove('show');
+
+  for (const step of scanSteps) {
+    document.getElementById('scanStatus').textContent = step;
+    await APEX.simulateScan(260);
+  }
+
+  const foundPatterns = botPatterns.filter(p => p.pattern.test(conv));
+  const botScore = Math.min(foundPatterns.length * 16 + 8, 97);
+
+  document.getElementById('loadingDiv').classList.remove('show');
+  document.getElementById('resultDiv').classList.add('show');
+
+  const isBot = botScore > 40;
+  document.getElementById('riskContainer').innerHTML = `
+    <div class="risk-score">
+      <div class="risk-circle" style="border-color:var(--accent-purple); color:var(--accent-purple); box-shadow:0 0 20px rgba(155,48,255,0.4)">
+        <span class="score-num">${botScore}</span>
+        <span class="score-pct">BOT%</span>
+      </div>
+      <div class="risk-details">
+        <h3 style="color:${isBot?'var(--accent-red)':'var(--accent-green)'}">${isBot ? 'LIKELY SCAM BOT' : 'LIKELY HUMAN'}</h3>
+        <p>${isBot ? 'High probability this is a scripted scam bot. Do not share personal info or money.' : 'Conversation patterns appear consistent with human interaction.'}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('patternsDiv').innerHTML = `
+    <h2 style="font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--accent-purple); letter-spacing:0.15em; margin-bottom:1rem;">&#9672; DETECTED BOT PATTERNS (${foundPatterns.length})</h2>
+    ${foundPatterns.length ? foundPatterns.map(p => `
+      <div class="pattern-card">
+        <h4>&#9889; ${p.label}</h4>
+        <p>${p.detail}</p>
+      </div>
+    `).join('') : '<div style="font-family:\'Share Tech Mono\',monospace; font-size:0.8rem; color:var(--accent-green); padding:1rem; background:rgba(0,255,136,0.05);">&#10003; No common scam bot patterns detected</div>'}
+  `;
+
+  const meters = [
+    { label: 'Script Pattern', score: Math.min(foundPatterns.filter(p=>/lure|guarantee|manipulation/.test(p.label.toLowerCase())).length*35,100), color: 'var(--accent-red)' },
+    { label: 'Financial Solicitation', score: Math.min(foundPatterns.filter(p=>/money|crypto|financial/.test(p.label.toLowerCase())).length*50,100), color: 'var(--accent-red)' },
+    { label: 'Emotional Manipulation', score: Math.min(foundPatterns.filter(p=>/emotion|romance|video/.test(p.label.toLowerCase())).length*50,100), color: 'var(--accent-amber)' },
+    { label: 'Bot Deflection', score: Math.min(foundPatterns.filter(p=>/denial|avoidance/.test(p.label.toLowerCase())).length*50,100), color: 'var(--accent-purple)' },
+  ];
+
+  document.getElementById('metersDiv').innerHTML = meters.map(m => `
+    <div class="meter-row">
+      <div class="meter-label">${m.label}</div>
+      <div class="meter-bar-wrap"><div class="meter-fill" style="width:0; background:${m.color}" data-target="${m.score}"></div></div>
+      <div class="meter-val" style="color:${m.color}">${m.score}</div>
+    </div>
+  `).join('');
+
+  setTimeout(() => document.querySelectorAll('.meter-fill').forEach(el => el.style.width = el.dataset.target + '%'), 100);
+}
+</script>
+</body>
+</html>
